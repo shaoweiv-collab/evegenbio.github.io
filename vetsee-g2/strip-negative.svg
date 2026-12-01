@@ -1,0 +1,47 @@
+<svg id="_图层_1" data-name="图层_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 192 201.9">
+  <defs>
+    <style>
+      .st0 {
+        fill: #aa1e2e;
+      }
+
+      .st1 {
+        fill: #f4f7fa;
+        stroke: #c9d5df;
+        stroke-width: 2px;
+      }
+
+      .st1, .st2 {
+        stroke-miterlimit: 8;
+      }
+
+      .st2 {
+        fill: #fff;
+        stroke: #0e2a47;
+        stroke-width: 3px;
+      }
+
+      .st3 {
+        fill: #5a6b7d;
+        font-family: Arial-BoldMT, Arial;
+        font-size: 14px;
+        font-weight: 700;
+        isolation: isolate;
+      }
+    </style>
+  </defs>
+  <g id="cassette">
+    <rect class="st2" x="78.8" y="20.1" width="42" height="149" rx="8" ry="8"/>
+  </g>
+  <g id="window">
+    <rect class="st1" x="83.8" y="46.8" width="32" height="68" rx="4" ry="4"/>
+  </g>
+  <g id="T-line">
+    <path class="st0" d="M87.8,64.8h0c0-2.2,1.8-4,4-4h16c2.2,0,4,1.8,4,4h0c0,2.2-1.8,4-4,4h-16c-2.2,0-4-1.8-4-4Z"/>
+  </g>
+  <g id="labels">
+    <text class="st3" transform="translate(59.3 70.7)"><tspan x="0" y="0">C</tspan></text>
+    <text class="st3" transform="translate(60.2 101)"><tspan x="0" y="0">T</tspan></text>
+  </g>
+</svg>
+
