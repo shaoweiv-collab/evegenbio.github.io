@@ -91,6 +91,9 @@ body{margin:0;background:var(--mist);color:var(--navy);font-family:Inter,'Source
 .ibtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .es{margin:9px 0 3px;padding:8px 11px;border-left:2px solid var(--vd-teal);background:#f2f8f7;color:#3d6470;font-size:11.5px;line-height:1.6;white-space:pre-line;border-radius:0 8px 8px 0}
 .es-sample{margin:0 0 10px}.es-sample:last-child{margin-bottom:0}.es-sample>b{display:block;color:var(--navy);font-weight:800;margin-bottom:3px}.es-step{display:flex;gap:5px;margin:2px 0}.es-step-no{flex:0 0 auto;min-width:14px}
+.cardD .es{padding:0;border-left:0;background:transparent;border-radius:0}
+.cardD .es-sample{margin:0 0 8px;padding:8px 11px;border-left:2px solid var(--vd-teal);background:#f2f8f7;border-radius:0 8px 8px 0}
+.cardD .es-sample:last-child{margin-bottom:0}
 .es:empty{display:none}
 .pipette-tag{display:inline-block;margin-top:10px;padding:7px 9px;border-radius:8px;background:#fff5e8;color:#9a5d18;border-left:3px solid var(--vd-orange);font:600 10px Inter;letter-spacing:.03em}
 .es,.txt,.st>span:last-child,.cont,.substep{overflow-wrap:anywhere;word-break:normal}
