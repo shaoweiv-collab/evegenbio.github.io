@@ -104,6 +104,8 @@ const stepRowsD=t=>{let cur='';return safe(t).split('\n').filter(Boolean).map(li
   if(tagged){cur=tagged[1];return `<div class="substep" data-spec="${cur}"><b>${tagged[2]}:</b> <em></em></div>`}
   const reviewHead=line.match(new RegExp(`^(${REVIEW_LABELS.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')}):\\s*(.*)$`,'i'));
   if(reviewHead){cur=chipSpecKey(reviewHead[1]);return `<div class="substep" data-spec="${cur}"><b>${reviewHead[1]}:</b> <em>${reviewHead[2]}</em></div>`}
+  const instrumentHead=line.match(/^(Eye conjunctival secretions|Nasal cavity secretions|Anal secretions|Oral cavity secretions|Oral mucosal secretions|Cloacal secretions|Feces|Saliva|Cerebrospinal fluid|Ascitic fluid|Pleural effusion):\s*(.*)$/i);
+  if(instrumentHead){cur=chipSpecKey(instrumentHead[1]);return `<div class="substep" data-spec="${cur}"><b>${instrumentHead[1]}:</b> <em>${instrumentHead[2]}</em></div>`}
   const sec=line.match(/^(Whole Blood|Serum|Plasma|Ascitic fluid(?: or Pleural effusion)?|Serum, plasma, or whole blood specimen):\s*(.*)$/i);
   if(sec){const h=sec[1].toLowerCase();cur=h==='whole blood'?'wb':h.startsWith('ascitic fluid')?'fluid':h.startsWith('serum, plasma')?'serum plasma wb':h;return `<div class="substep" data-spec="${cur}"><b>${sec[1]}:</b> <em>${sec[2]}</em></div>`}
   if(cur)return `<div class="cont" data-spec="${cur}">${line}</div>`;
