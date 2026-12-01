@@ -128,10 +128,10 @@ function syncEsButtons(){document.querySelectorAll('.card .grp,.cardD .sec').for
 function refreshAuxiliaryTranslations(){document.querySelectorAll('.card').forEach(card=>{card.querySelectorAll('.es').forEach(b=>b.textContent='');const item=items.find(x=>String(x.uid)===card.dataset.uid);if(!item||lang==='en')return;[item.s,item.prep,item.load].forEach((source,i)=>{const translated=findTranslation(source),box=card.querySelectorAll('.es')[i];if(translated&&box)box.textContent=translated})});syncEsButtons()}
 refreshAuxiliaryTranslations();
 const workflowAux={
-zh:['打开 VETSEE G2 干式免疫分析仪。','使用 VETSEE G2 扫描仪扫描盒内标签或包装袋标签上的二维码，导入校准曲线。','从铝箔袋中取出检测卡。','将检测卡正面朝上放置，确保加样孔朝向分析仪卡槽外侧。','将检测卡插入 VETSEE G2 分析仪的卡槽。','按照上方所选产品的“检测步骤”部分加入制备好的样本。','将检测卡推至卡槽最里端。','在屏幕上点击“Standard Test”开始检测。详细操作请参阅 VETSEE G2 操作手册。','按照上方所选产品的“检测步骤”部分加入制备好的样本。','等待 5–10 分钟，然后将检测卡推至卡槽最里端。','在屏幕上点击“Quick Test”开始检测。'],
-it:['Accendere VETSEE G2.','Utilizzare lo scanner VETSEE G2 per scansionare il codice QR sull’etichetta interna della scatola o sull’etichetta della busta, per importare la curva di calibrazione.','Rimuovere la card dal sacchetto di alluminio.','Posizionare la card con il fronte rivolto verso l’alto, assicurandosi che il pozzetto del campione sia orientato verso l’esterno dello slot per card di VETSEE G2.','Inserire la card nello slot per card di VETSEE G2.','Aggiungere il campione preparato secondo la sezione TEST PROCEDURES del prodotto selezionato sopra.','Spingere la card fino in fondo allo slot.','Toccare “Standard Test” sullo schermo per avviare il test. Per istruzioni dettagliate, consultare il manuale operativo VETSEE G2.','Aggiungere il campione preparato secondo la sezione TEST PROCEDURES del prodotto selezionato sopra.','Attendere 5–10 minuti, quindi spingere la card fino in fondo allo slot per card.','Toccare “Quick Test” sullo schermo per avviare il test.'],
-es:['Encienda VETSEE G2.','Use el escáner VETSEE G2 para escanear el código QR de la etiqueta interior de la caja o de la etiqueta de la bolsa, e importar la curva de calibración.','Retire la tarjeta de la bolsa de aluminio.','Coloque la tarjeta con el frente hacia arriba, asegurándose de que el pocillo de muestra esté orientado hacia el exterior de la ranura para tarjetas de VETSEE G2.','Inserte la tarjeta en la ranura para tarjetas de VETSEE G2.','Añada la muestra preparada según la sección TEST PROCEDURES del producto seleccionado arriba.','Empuje la tarjeta hasta el fondo de la ranura.','Toque “Standard Test” en la pantalla para iniciar la prueba. Para instrucciones detalladas, consulte el manual de operación VETSEE G2.','Añada la muestra preparada según la sección TEST PROCEDURES del producto seleccionado arriba.','Espere 5–10 minutos y luego empuje la tarjeta hasta el fondo de la ranura para tarjetas.','Toque “Quick Test” en la pantalla para iniciar la prueba.'],
-th:['เปิด VETSEE G2','ใช้เครื่องสแกน VETSEE G2 สแกนรหัส QR บนฉลากด้านในของกล่องหรือฉลากของซอง เพื่อนำเข้าเส้นโค้งการสอบเทียบ','นำการ์ดทดสอบออกจากซองฟอยล์','วางการ์ดโดยให้ด้านหน้าหันขึ้น ตรวจสอบให้แน่ใจว่าหลุมตัวอย่างหันออกด้านนอกช่องใส่การ์ดของ VETSEE G2','ใส่การ์ดเข้าช่องใส่การ์ดของ VETSEE G2','เติมตัวอย่างที่เตรียมไว้ตามส่วน TEST PROCEDURES ของผลิตภัณฑ์ที่เลือกไว้ด้านบน','ดันการ์ดเข้าไปจนสุดช่อง','แตะ “Standard Test” บนหน้าจอเพื่อเริ่มการทดสอบ โปรดดูคำแนะนำโดยละเอียดในคู่มือการใช้งาน VETSEE G2','เติมตัวอย่างที่เตรียมไว้ตามส่วน TEST PROCEDURES ของผลิตภัณฑ์ที่เลือกไว้ด้านบน','รอ 5–10 นาที แล้วดันการ์ดเข้าไปจนสุดช่องใส่การ์ด','แตะ “Quick Test” บนหน้าจอเพื่อเริ่มการทดสอบ']};
+zh:['打开 VETSEE G2 干式免疫分析仪。','使用 VETSEE G2 扫描仪扫描盒内标签或包装袋标签上的二维码，导入校准曲线。','从铝箔袋中取出检测卡。','将检测卡插入 VETSEE G2。','按照上方所选产品的“检测步骤”部分加入制备好的样本。','将检测卡推至卡槽最里端。','在屏幕上点击“Standard Test”开始检测。详细操作请参阅 VETSEE G2 操作手册。','按照上方所选产品的“检测步骤”部分加入制备好的样本。','等待 5–10 分钟，然后将检测卡推至卡槽最里端。','在屏幕上点击“Quick Test”开始检测。'],
+it:['Accendere VETSEE G2.','Utilizzare lo scanner VETSEE G2 per scansionare il codice QR sull’etichetta interna della scatola o sull’etichetta della busta, per importare la curva di calibrazione.','Rimuovere la card dal sacchetto di alluminio.','Inserire la card in VETSEE G2.','Aggiungere il campione preparato secondo la sezione TEST PROCEDURES del prodotto selezionato sopra.','Spingere la card fino in fondo allo slot.','Toccare “Standard Test” sullo schermo per avviare il test. Per istruzioni dettagliate, consultare il manuale operativo VETSEE G2.','Aggiungere il campione preparato secondo la sezione TEST PROCEDURES del prodotto selezionato sopra.','Attendere 5–10 minuti, quindi spingere la card fino in fondo allo slot per card.','Toccare “Quick Test” sullo schermo per avviare il test.'],
+es:['Encienda VETSEE G2.','Use el escáner VETSEE G2 para escanear el código QR de la etiqueta interior de la caja o de la etiqueta de la bolsa, e importar la curva de calibración.','Retire la tarjeta de la bolsa de aluminio.','Inserte la tarjeta en VETSEE G2.','Añada la muestra preparada según la sección TEST PROCEDURES del producto seleccionado arriba.','Empuje la tarjeta hasta el fondo de la ranura.','Toque “Standard Test” en la pantalla para iniciar la prueba. Para instrucciones detalladas, consulte el manual de operación VETSEE G2.','Añada la muestra preparada según la sección TEST PROCEDURES del producto seleccionado arriba.','Espere 5–10 minutos y luego empuje la tarjeta hasta el fondo de la ranura para tarjetas.','Toque “Quick Test” en la pantalla para iniciar la prueba.'],
+th:['เปิด VETSEE G2','ใช้เครื่องสแกน VETSEE G2 สแกนรหัส QR บนฉลากด้านในของกล่องหรือฉลากของซอง เพื่อนำเข้าเส้นโค้งการสอบเทียบ','นำการ์ดทดสอบออกจากซองฟอยล์','ใส่การ์ดเข้า VETSEE G2','เติมตัวอย่างที่เตรียมไว้ตามส่วน TEST PROCEDURES ของผลิตภัณฑ์ที่เลือกไว้ด้านบน','ดันการ์ดเข้าไปจนสุดช่อง','แตะ “Standard Test” บนหน้าจอเพื่อเริ่มการทดสอบ โปรดดูคำแนะนำโดยละเอียดในคู่มือการใช้งาน VETSEE G2','เติมตัวอย่างที่เตรียมไว้ตามส่วน TEST PROCEDURES ของผลิตภัณฑ์ที่เลือกไว้ด้านบน','รอ 5–10 นาที แล้วดันการ์ดเข้าไปจนสุดช่องใส่การ์ด','แตะ “Quick Test” บนหน้าจอเพื่อเริ่มการทดสอบ']};
 function refreshWorkflowAux(){const boxes=document.querySelectorAll('.workflow-shared .flow-step .es,.mode-pane li .es');boxes.forEach(b=>b.textContent='');if(lang!=='en'){const a=workflowAux[lang]||[];let i=0;boxes.forEach(box=>{if(a[i])box.textContent=a[i++]})}document.querySelectorAll('.workflow-shared,.mode-pane').forEach(block=>{const btn=block.querySelector('.es-btn');if(btn)btn.hidden=lang==='en'||![...block.querySelectorAll('.es')].some(b=>b.textContent)})}
 refreshWorkflowAux();
 // 模式选项卡：Standard / Quick 二选一，点谁显示谁
@@ -142,6 +142,25 @@ document.addEventListener('click',e=>{
   if(es){const host=es.closest('.grp,.sec,.workflow-shared,.mode-pane');if(!host)return;const boxes=[...host.querySelectorAll('.es')].filter(b=>b.textContent);if(!boxes.length)return;const show=boxes[0].hidden;boxes.forEach(b=>b.hidden=!show);es.classList.toggle('active',show)}
 });
 // 样本 chips 切换：腹水/胸腔积液与血清/血浆/全血分别显示对应的制备和检测步骤
+function filterTranslatedBox(box, selectedLabel, active){
+  if(!box)return;
+  if(!box.dataset.fullText)box.dataset.fullText=box.textContent;
+  const full=box.dataset.fullText;
+  if(!active){box.textContent=full;return}
+  const translatedLabel=CHIP_I18N[selectedLabel]?.[lang]||selectedLabel;
+  const wanted=[selectedLabel,translatedLabel].filter(Boolean).map(v=>normalizeText(v).replace(/\s+/g,' ').trim().toLowerCase());
+  const lines=full.split(/\n/),sections=[];let current=null;
+  lines.forEach(line=>{
+    const m=line.trim().match(/^([^:\n]+):\s*$/);
+    if(m){current={heading:m[1].trim(),lines:[line]};sections.push(current)}
+    else if(current)current.lines.push(line);
+  });
+  const hit=sections.find(section=>{
+    const heading=normalizeText(section.heading).replace(/\s+/g,' ').trim().toLowerCase();
+    return wanted.some(label=>heading===label||heading.includes(label)||label.includes(heading));
+  });
+  box.textContent=hit?hit.lines.join('\n'):full;
+}
 function filterCardBySample(card, chipKey, active, selectedLabel){
   card.querySelectorAll('.substep[data-spec],.cont[data-spec]').forEach(el=>{
     const matches=el.dataset.spec.split(/\s+/).includes(chipKey);
@@ -157,6 +176,7 @@ function filterCardBySample(card, chipKey, active, selectedLabel){
       label.hidden=false;
     }
   });
+  card.querySelectorAll('.es').forEach(box=>filterTranslatedBox(box,selectedLabel,active));
 }
 document.addEventListener('click',e=>{
   const chip=e.target.closest('.chip[data-chip]');
