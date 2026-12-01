@@ -192,7 +192,7 @@ document.addEventListener('click',e=>{const tab=e.target.closest('.mode-tab');if
 // 地球图标切换辅助译文（产品卡片：单节；仪器流程：整块）
 document.addEventListener('click',e=>{
   const es=e.target.closest('.es-btn');
-  if(es){const host=es.closest('.grp,.sec,.workflow-shared,.mode-pane');if(!host)return;const boxes=[...host.querySelectorAll('.es')].filter(b=>b.textContent);if(!boxes.length)return;const show=boxes[0].hidden;boxes.forEach(b=>b.hidden=!show);es.classList.toggle('active',show)}
+  if(es){const host=es.closest('.grp,.sec,.workflow-shared,.mode-pane');if(!host)return;const boxes=[...host.querySelectorAll('.es')].filter(b=>b.textContent&&!b.classList.contains('es-master'));if(!boxes.length)return;const card=host.closest('.cardD');const activeChip=card?.querySelector('.spec-line .chip.on');const key=activeChip?.dataset.chip;const allowed=boxes.filter(b=>!key||!b.dataset.sampleKey||b.dataset.sampleKey.split(/\s+/).includes(key));const show=allowed.some(b=>b.hidden);boxes.forEach(b=>b.hidden=show?!allowed.includes(b):true);es.classList.toggle('active',show)}
 });
 // 样本 chips 切换：腹水/胸腔积液与血清/血浆/全血分别显示对应的制备和检测步骤
 function filterTranslatedBox(box, selectedLabel, active, card){
@@ -238,11 +238,14 @@ function filterCardBySample(card, chipKey, active, selectedLabel){
     }
   });
   card.querySelectorAll('.es').forEach(box=>{
+    if(box.classList.contains('es-master')){box.hidden=true;return}
     if(box.dataset.sampleKey){
       const matches=box.dataset.sampleKey.split(/\s+/).includes(chipKey);
-      box.hidden=active&&!matches;
+      const translateOn=box.closest('.sec')?.querySelector('.es-btn')?.classList.contains('active');
+      box.hidden=!(translateOn&&(!active||matches));
       if(active&&matches&&lang==='zh'){
-        const nodes=[...card.querySelectorAll(`.cont[data-spec],.st[data-spec]`)].filter(el=>!el.hidden&&el.dataset.spec.split(/\s+/).includes(chipKey));
+        const sec=box.closest('.sec');
+        const nodes=[...(sec?sec.querySelectorAll('.cont[data-spec],.st[data-spec]'):[])].filter(el=>!el.hidden&&el.dataset.spec.split(/\s+/).includes(chipKey));
         renderTranslatedContent(box,translateInstrumentZh(nodes.map(el=>el.textContent.trim()).join('\n')));
       }else if(!active)renderTranslatedContent(box,box.dataset.fullText||'');
     }else if(lang==='zh'&&active&&!translateVisibleInstrumentSection(card,box,chipKey))filterTranslatedBox(box,selectedLabel,active,card);
