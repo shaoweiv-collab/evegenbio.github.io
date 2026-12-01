@@ -88,7 +88,23 @@ function translateChips(){document.querySelectorAll('.spec-line .chip').forEach(
 function rebuildReadLine(){document.querySelectorAll('.read-line').forEach(el=>{const t=I18N[lang];el.innerHTML=`${t.readPre}<span class="tpill-big">${CLOCK_SVG}${t.tMin}</span>${t.readSuf}`})}
 let lang='en';
 function applyLanguage(){const t=I18N[lang];document.documentElement.lang=lang==='zh'?'zh-CN':lang;if(search.value.trim())document.querySelector('#resultTitle').textContent=`Results for “${search.value.trim()}”`;const countText=document.querySelector('#count').textContent;const countMatch=countText.match(/\d+/);if(countMatch)document.querySelector('#count').textContent=`${countMatch[0]} item${countMatch[0]==='1'?'':'s'}`;document.querySelector('#wfTitle').textContent=t.workflow;document.querySelectorAll('.grp-head label,.sec-head label').forEach(el=>{if(el.textContent.includes('SPECIMEN')||el.textContent.includes('样本'))el.textContent=t.spec;if(el.textContent.includes('PREPARATION')||el.textContent.includes('制备'))el.textContent=t.prep;if(el.textContent.includes('PROCEDURES')||el.textContent.includes('检测步骤'))el.textContent=t.load;if(el.textContent.includes('TIME')||el.textContent.includes('判读时间'))el.textContent=t.time});document.querySelectorAll('.pipette-tag').forEach(el=>el.textContent=lang==='en'?'PIPETTE REQUIRED':'PIPETTE REQUIRED · '+t.pipette);document.querySelectorAll('[data-ml]').forEach(el=>{const v=t[el.dataset.ml];if(v)el.textContent=v});document.querySelectorAll('[data-ml-interp]').forEach(el=>{el.innerHTML=(INTERP[el.dataset.mlInterp]&&INTERP[el.dataset.mlInterp][lang])||INTERP[el.dataset.mlInterp].en});translateChips();rebuildReadLine()}
-function applyContentTranslations(){document.querySelectorAll('.card,.cardD').forEach(card=>{card.querySelectorAll('.es').forEach(b=>b.textContent='');const item=items.find(x=>String(x.uid)===card.dataset.uid);if(item&&lang!=='en'){const sources=card.classList.contains('cardD')?(card.querySelector('.time-sec')?[item.prep,item.load,timeEsText(lang)]:[item.prep,item.load]):[item.s,item.prep,item.load];sources.forEach((source,i)=>{const translated=source===timeEsText(lang)?source:findTranslation(source);const box=card.querySelectorAll('.es')[i];if(translated&&box)box.textContent=translated})}});document.querySelectorAll('.card .grp,.cardD .sec').forEach(g=>{const btn=g.querySelector('.es-btn'),box=g.querySelector('.es');if(btn)btn.hidden=!box||!box.textContent})}
+function renderTranslatedContent(box,text){
+  const structured=!!box.closest('.card,.cardD')&&!box.closest('.time-sec')&&!box.classList.contains('wf-es');
+  if(!structured){box.textContent=text;return}
+  const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const lines=String(text||'').split(/\n/),parts=[];let block=null;
+  lines.forEach(line=>{
+    const heading=line.trim().match(/^([^:\n]+):\s*$/);
+    const step=line.trim().match(/^(\d+)\.\s*(.*)$/);
+    if(heading){block={heading:heading[1],steps:[]};parts.push(block)}
+    else if(step&&block)block.steps.push([step[1],step[2]])
+    else if(line.trim()&&block)block.steps.push(['',line.trim()]);
+    else if(line.trim())parts.push({heading:'',steps:[['',line.trim()]]});
+  });
+  box.innerHTML=parts.map(part=>`${part.heading?`<div class="es-sample"><b>${esc(part.heading)}:</b>`:''}${part.steps.map(step=>`<div class="es-step">${step[0]?`<span class="es-step-no">${esc(step[0])}.</span>`:''}<span>${esc(step[1])}</span></div>`).join('')}${part.heading?'</div>':''}`).join('');
+}
+function setTranslatedBox(box,text){if(!box)return;box.dataset.fullText=text||'';renderTranslatedContent(box,text||'')}
+function applyContentTranslations(){document.querySelectorAll('.card,.cardD').forEach(card=>{card.querySelectorAll('.es').forEach(b=>{b.textContent='';delete b.dataset.fullText});const item=items.find(x=>String(x.uid)===card.dataset.uid);if(item&&lang!=='en'){const sources=card.classList.contains('cardD')?(card.querySelector('.time-sec')?[item.prep,item.load,timeEsText(lang)]:[item.prep,item.load]):[item.s,item.prep,item.load];sources.forEach((source,i)=>{const translated=source===timeEsText(lang)?source:findTranslation(source);const box=card.querySelectorAll('.es')[i];if(translated&&box)setTranslatedBox(box,translated)})}});document.querySelectorAll('.card .grp,.cardD .sec').forEach(g=>{const btn=g.querySelector('.es-btn'),box=g.querySelector('.es');if(btn)btn.hidden=!box||!box.textContent})}
 // 双页跳转：输入只同步文本，回车才搜索跳转；放大镜图标=搜索按钮；清除/返回/快选即时
 const search2=document.querySelector('#search2'),homeView=document.querySelector('#homeView'),resView=document.querySelector('#resView');
 function syncInputs(v){search.value=v;search2.value=v;document.querySelector('#clear').hidden=!v;document.querySelector('#clear2').hidden=!v}
@@ -125,7 +141,7 @@ document.documentElement.lang='en';
 
 function findTranslation(source){if(window.translations?.[source]?.[lang])return window.translations[source][lang];const normalized=normalizeText(source).replace(/\s+/g,' ').trim();const hit=Object.entries(window.translations||{}).find(([key])=>normalizeText(key).replace(/\s+/g,' ').trim()===normalized);if(hit?.[1]?.[lang])return hit[1][lang];return lang==='zh'?translateInstrumentZh(source):''}
 function syncEsButtons(){document.querySelectorAll('.card .grp,.cardD .sec').forEach(g=>{const btn=g.querySelector('.es-btn'),box=g.querySelector('.es');if(btn)btn.hidden=!box||!box.textContent})}
-function refreshAuxiliaryTranslations(){document.querySelectorAll('.card').forEach(card=>{card.querySelectorAll('.es').forEach(b=>b.textContent='');const item=items.find(x=>String(x.uid)===card.dataset.uid);if(!item||lang==='en')return;[item.s,item.prep,item.load].forEach((source,i)=>{const translated=findTranslation(source),box=card.querySelectorAll('.es')[i];if(translated&&box)box.textContent=translated})});syncEsButtons()}
+function refreshAuxiliaryTranslations(){document.querySelectorAll('.card').forEach(card=>{card.querySelectorAll('.es').forEach(b=>{b.textContent='';delete b.dataset.fullText});const item=items.find(x=>String(x.uid)===card.dataset.uid);if(!item||lang==='en')return;[item.s,item.prep,item.load].forEach((source,i)=>{const translated=findTranslation(source),box=card.querySelectorAll('.es')[i];if(translated&&box)setTranslatedBox(box,translated)})});syncEsButtons()}
 refreshAuxiliaryTranslations();
 const workflowAux={
 zh:['打开 VETSEE G2 干式免疫分析仪。','使用 VETSEE G2 扫描仪扫描盒内标签或包装袋标签上的二维码，导入校准曲线。','从铝箔袋中取出检测卡。','将检测卡插入 VETSEE G2。','按照上方所选产品的“检测步骤”部分加入制备好的样本。','将检测卡推至卡槽最里端。','在屏幕上点击“Standard Test”开始检测。详细操作请参阅 VETSEE G2 操作手册。','按照上方所选产品的“检测步骤”部分加入制备好的样本。','等待 5–10 分钟，然后将检测卡推至卡槽最里端。','在屏幕上点击“Quick Test”开始检测。'],
@@ -146,7 +162,7 @@ function filterTranslatedBox(box, selectedLabel, active){
   if(!box)return;
   if(!box.dataset.fullText)box.dataset.fullText=box.textContent;
   const full=box.dataset.fullText;
-  if(!active){box.textContent=full;return}
+  if(!active){renderTranslatedContent(box,full);return}
   const translatedLabel=CHIP_I18N[selectedLabel]?.[lang]||selectedLabel;
   const wanted=[selectedLabel,translatedLabel].filter(Boolean).map(v=>normalizeText(v).replace(/\s+/g,' ').trim().toLowerCase());
   const lines=full.split(/\n/),sections=[];let current=null;
@@ -159,7 +175,7 @@ function filterTranslatedBox(box, selectedLabel, active){
     const heading=normalizeText(section.heading).replace(/\s+/g,' ').trim().toLowerCase();
     return wanted.some(label=>heading===label||heading.includes(label)||label.includes(heading));
   });
-  box.textContent=hit?hit.lines.join('\n'):full;
+  renderTranslatedContent(box,hit?hit.lines.join('\n'):full);
 }
 function filterCardBySample(card, chipKey, active, selectedLabel){
   card.querySelectorAll('.substep[data-spec],.cont[data-spec]').forEach(el=>{
