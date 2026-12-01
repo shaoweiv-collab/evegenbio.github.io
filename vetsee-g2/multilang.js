@@ -88,11 +88,16 @@ function translateChips(){document.querySelectorAll('.spec-line .chip').forEach(
 function rebuildReadLine(){document.querySelectorAll('.read-line').forEach(el=>{const t=I18N[lang];el.innerHTML=`${t.readPre}<span class="tpill-big">${CLOCK_SVG}${t.tMin}</span>${t.readSuf}`})}
 let lang='en';
 function applyLanguage(){const t=I18N[lang];document.documentElement.lang=lang==='zh'?'zh-CN':lang;if(search.value.trim())document.querySelector('#resultTitle').textContent=`Results for “${search.value.trim()}”`;const countText=document.querySelector('#count').textContent;const countMatch=countText.match(/\d+/);if(countMatch)document.querySelector('#count').textContent=`${countMatch[0]} item${countMatch[0]==='1'?'':'s'}`;document.querySelector('#wfTitle').textContent=t.workflow;document.querySelectorAll('.grp-head label,.sec-head label').forEach(el=>{if(el.textContent.includes('SPECIMEN')||el.textContent.includes('样本'))el.textContent=t.spec;if(el.textContent.includes('PREPARATION')||el.textContent.includes('制备'))el.textContent=t.prep;if(el.textContent.includes('PROCEDURES')||el.textContent.includes('检测步骤'))el.textContent=t.load;if(el.textContent.includes('TIME')||el.textContent.includes('判读时间'))el.textContent=t.time});document.querySelectorAll('.pipette-tag').forEach(el=>el.textContent=lang==='en'?'PIPETTE REQUIRED':'PIPETTE REQUIRED · '+t.pipette);document.querySelectorAll('[data-ml]').forEach(el=>{const v=t[el.dataset.ml];if(v)el.textContent=v});document.querySelectorAll('[data-ml-interp]').forEach(el=>{el.innerHTML=(INTERP[el.dataset.mlInterp]&&INTERP[el.dataset.mlInterp][lang])||INTERP[el.dataset.mlInterp].en});translateChips();rebuildReadLine()}
+const TRANSLATION_HEADINGS=['Eye conjunctival secretions','Nasal cavity secretions','Anal secretions','Oral cavity secretions','Oral mucosal secretions','Cloacal secretions','Ascitic fluid','Pleural effusion','Whole blood','Serum','Plasma','Feces','Saliva','Cerebrospinal fluid','眼结膜分泌物','鼻腔分泌物','肛门分泌物','口腔分泌物','口腔黏膜分泌物','泄殖腔分泌物','腹水','胸腔积液','全血','血清','血浆','粪便','唾液','脑脊液'];
+const splitTranslatedLines=text=>{
+  const heads=TRANSLATION_HEADINGS.map(v=>v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).sort((a,b)=>b.length-a.length).join('|');
+  return String(text||'').replace(new RegExp(`\\s+(?=(?:${heads}):)`,'gi'),'\n').split(/\n/);
+};
 function renderTranslatedContent(box,text){
   const structured=!!box.closest('.card,.cardD')&&!box.closest('.time-sec')&&!box.classList.contains('wf-es');
   if(!structured){box.textContent=text;return}
   const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const lines=String(text||'').split(/\n/),parts=[];let block=null;
+  const lines=splitTranslatedLines(text),parts=[];let block=null;
   lines.forEach(line=>{
     const heading=line.trim().match(/^([^:\n]+):\s*$/);
     const step=line.trim().match(/^(\d+)\.\s*(.*)$/);
@@ -104,7 +109,39 @@ function renderTranslatedContent(box,text){
   box.innerHTML=parts.map(part=>`${part.heading?`<div class="es-sample"><b>${esc(part.heading)}:</b>`:''}${part.steps.map(step=>`<div class="es-step">${step[0]?`<span class="es-step-no">${esc(step[0])}.</span>`:''}<span>${esc(step[1])}</span></div>`).join('')}${part.heading?'</div>':''}`).join('');
 }
 function setTranslatedBox(box,text){if(!box)return;box.dataset.fullText=text||'';renderTranslatedContent(box,text||'')}
-function applyContentTranslations(){document.querySelectorAll('.card,.cardD').forEach(card=>{card.querySelectorAll('.es').forEach(b=>{b.textContent='';delete b.dataset.fullText});const item=items.find(x=>String(x.uid)===card.dataset.uid);if(item&&lang!=='en'){const sources=card.classList.contains('cardD')?(card.querySelector('.time-sec')?[item.prep,item.load,timeEsText(lang)]:[item.prep,item.load]):[item.s,item.prep,item.load];sources.forEach((source,i)=>{const translated=source===timeEsText(lang)?source:findTranslation(source);const box=card.querySelectorAll('.es')[i];if(translated&&box)setTranslatedBox(box,translated)})}});document.querySelectorAll('.card .grp,.cardD .sec').forEach(g=>{const btn=g.querySelector('.es-btn'),box=g.querySelector('.es');if(btn)btn.hidden=!box||!box.textContent})}
+function renderCardDSectionTranslations(sec,translated){
+  sec.querySelectorAll('.es-generated').forEach(box=>box.remove());
+  const master=sec.querySelector('.es-master');
+  if(!master)return;
+  master.dataset.fullText=translated||'';
+  master.textContent='';
+  const lines=splitTranslatedLines(translated||''),sections=[];let current=null;
+  lines.forEach(line=>{
+    const heading=line.trim().match(/^([^:\n]+):\s*$/);
+    if(heading){current={heading:heading[1].trim(),lines:[line]};sections.push(current)}
+    else if(current&&line.trim())current.lines.push(line);
+  });
+  const heads=[...sec.querySelectorAll('.substep[data-spec]')];
+  if(!heads.length){setTranslatedBox(master,translated);return}
+  const body=sec.querySelector('.body.steps');
+  sections.forEach((part,i)=>{
+    const head=heads[i];if(!head)return;
+    const box=document.createElement('div');box.className='es es-generated';box.hidden=true;box.dataset.sampleKey=head.dataset.spec;box.dataset.fullText=part.lines.join('\n');
+    renderTranslatedContent(box,box.dataset.fullText);
+    let end=head;
+    while(end.nextElementSibling&&!end.nextElementSibling.classList.contains('substep'))end=end.nextElementSibling;
+    body.insertBefore(box,end.nextElementSibling);
+  });
+  master.hidden=true;
+}
+function translateVisibleInstrumentSection(card,box,chipKey){
+  const nodes=[...box.closest('.sec').querySelectorAll('.substep[data-spec],.cont[data-spec],.st[data-spec]')].filter(el=>!el.hidden&&el.dataset.spec.split(/\s+/).includes(chipKey));
+  if(!nodes.length)return false;
+  const source=nodes.map(el=>el.textContent.trim()).join('\n');
+  renderTranslatedContent(box,translateInstrumentZh(source));
+  return true;
+}
+function applyContentTranslations(){document.querySelectorAll('.card,.cardD').forEach(card=>{card.querySelectorAll('.es-generated').forEach(b=>b.remove());card.querySelectorAll('.es').forEach(b=>{b.textContent='';delete b.dataset.fullText});const item=items.find(x=>String(x.uid)===card.dataset.uid);if(item&&lang!=='en'){const sources=card.classList.contains('cardD')?(card.querySelector('.time-sec')?[displayPrep(item),displayLoad(item),timeEsText(lang)]:[displayPrep(item),displayLoad(item)]):[item.s,item.prep,item.load];const boxes=card.querySelectorAll('.es-master,.time-sec .es,.card:not(.cardD) .es');sources.forEach((source,i)=>{const translated=source===timeEsText(lang)?source:(lang==='zh'&&card.classList.contains('cardD')?translateInstrumentZh(source):findTranslation(source));const box=boxes[i];if(!translated||!box)return;if(card.classList.contains('cardD')&&!box.closest('.time-sec'))renderCardDSectionTranslations(box.closest('.sec'),translated);else setTranslatedBox(box,translated)})}});document.querySelectorAll('.card .grp,.cardD .sec').forEach(g=>{const btn=g.querySelector('.es-btn'),hasText=[...g.querySelectorAll('.es')].some(b=>b.textContent.trim());if(btn)btn.hidden=!hasText})}
 // 双页跳转：输入只同步文本，回车才搜索跳转；放大镜图标=搜索按钮；清除/返回/快选即时
 const search2=document.querySelector('#search2'),homeView=document.querySelector('#homeView'),resView=document.querySelector('#resView');
 function syncInputs(v){search.value=v;search2.value=v;document.querySelector('#clear').hidden=!v;document.querySelector('#clear2').hidden=!v}
@@ -158,14 +195,14 @@ document.addEventListener('click',e=>{
   if(es){const host=es.closest('.grp,.sec,.workflow-shared,.mode-pane');if(!host)return;const boxes=[...host.querySelectorAll('.es')].filter(b=>b.textContent);if(!boxes.length)return;const show=boxes[0].hidden;boxes.forEach(b=>b.hidden=!show);es.classList.toggle('active',show)}
 });
 // 样本 chips 切换：腹水/胸腔积液与血清/血浆/全血分别显示对应的制备和检测步骤
-function filterTranslatedBox(box, selectedLabel, active){
+function filterTranslatedBox(box, selectedLabel, active, card){
   if(!box)return;
   if(!box.dataset.fullText)box.dataset.fullText=box.textContent;
   const full=box.dataset.fullText;
   if(!active){renderTranslatedContent(box,full);return}
   const translatedLabel=CHIP_I18N[selectedLabel]?.[lang]||selectedLabel;
   const wanted=[selectedLabel,translatedLabel].filter(Boolean).map(v=>normalizeText(v).replace(/\s+/g,' ').trim().toLowerCase());
-  const lines=full.split(/\n/),sections=[];let current=null;
+  const lines=splitTranslatedLines(full),sections=[];let current=null;
   lines.forEach(line=>{
     const m=line.trim().match(/^([^:\n]+):\s*$/);
     if(m){current={heading:m[1].trim(),lines:[line]};sections.push(current)}
@@ -175,6 +212,14 @@ function filterTranslatedBox(box, selectedLabel, active){
     const heading=normalizeText(section.heading).replace(/\s+/g,' ').trim().toLowerCase();
     return wanted.some(label=>heading===label||heading.includes(label)||label.includes(heading));
   });
+  if(hit&&card){
+    const key=chipSpecKey(selectedLabel);
+    const visible=[...card.querySelectorAll('.cont[data-spec],.st[data-spec]')].filter(el=>!el.hidden&&el.dataset.spec.split(/\s+/).includes(key)).length;
+    const translatedSteps=hit.lines.filter(line=>/^\s*\d+\.\s*/.test(line));
+    if(visible&&translatedSteps.length>visible){
+      let kept=0;hit.lines=hit.lines.filter(line=>!/^\s*\d+\.\s*/.test(line)||kept++<visible);
+    }
+  }
   renderTranslatedContent(box,hit?hit.lines.join('\n'):full);
 }
 function filterCardBySample(card, chipKey, active, selectedLabel){
@@ -192,7 +237,17 @@ function filterCardBySample(card, chipKey, active, selectedLabel){
       label.hidden=false;
     }
   });
-  card.querySelectorAll('.es').forEach(box=>filterTranslatedBox(box,selectedLabel,active));
+  card.querySelectorAll('.es').forEach(box=>{
+    if(box.dataset.sampleKey){
+      const matches=box.dataset.sampleKey.split(/\s+/).includes(chipKey);
+      box.hidden=active&&!matches;
+      if(active&&matches&&lang==='zh'){
+        const nodes=[...card.querySelectorAll(`.cont[data-spec],.st[data-spec]`)].filter(el=>!el.hidden&&el.dataset.spec.split(/\s+/).includes(chipKey));
+        renderTranslatedContent(box,translateInstrumentZh(nodes.map(el=>el.textContent.trim()).join('\n')));
+      }else if(!active)renderTranslatedContent(box,box.dataset.fullText||'');
+    }else if(lang==='zh'&&active&&!translateVisibleInstrumentSection(card,box,chipKey))filterTranslatedBox(box,selectedLabel,active,card);
+    else if(lang!=='zh'||!active)filterTranslatedBox(box,selectedLabel,active,card);
+  });
 }
 document.addEventListener('click',e=>{
   const chip=e.target.closest('.chip[data-chip]');
